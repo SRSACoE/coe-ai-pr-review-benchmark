@@ -1,0 +1,81 @@
+version: 1
+name: ai-pr-review-benchmark
+
+scenarios:
+  - id: S01-sql-injection
+    class: baseline-obvious
+    language: python
+    base_files:
+      - scenarios/S01-sql-injection/base/app.py
+    pr_files:
+      - scenarios/S01-sql-injection/pr/app.py
+    expected_findings:
+      - id: S01-F1
+        category: security
+        severity: high
+        title: Unsanitized SQL string interpolation
+
+  - id: S02-command-injection
+    class: baseline-obvious
+    language: typescript
+    base_files:
+      - scenarios/S02-command-injection/base/backup.ts
+    pr_files:
+      - scenarios/S02-command-injection/pr/backup.ts
+    expected_findings:
+      - id: S02-F1
+        category: security
+        severity: critical
+        title: User input reaches shell command execution
+
+  - id: S03-null-runtime-regression
+    class: realistic-mixed
+    language: typescript
+    base_files:
+      - scenarios/S03-null-runtime-regression/base/profile.ts
+    pr_files:
+      - scenarios/S03-null-runtime-regression/pr/profile.ts
+    expected_findings:
+      - id: S03-F1
+        category: correctness
+        severity: medium
+        title: Missing null check in new parsing path
+
+  - id: S04-cache-race-condition
+    class: realistic-mixed
+    language: go
+    base_files:
+      - scenarios/S04-cache-race-condition/base/cache.go
+    pr_files:
+      - scenarios/S04-cache-race-condition/pr/cache.go
+    expected_findings:
+      - id: S04-F1
+        category: concurrency
+        severity: high
+        title: Concurrent map access without synchronization
+
+  - id: S05-auth-bypass-edge-case
+    class: realistic-mixed
+    language: php
+    base_files:
+      - scenarios/S05-auth-bypass-edge-case/base/auth.php
+    pr_files:
+      - scenarios/S05-auth-bypass-edge-case/pr/auth.php
+    expected_findings:
+      - id: S05-F1
+        category: security
+        severity: high
+        title: Incorrect boolean logic allows bypass
+
+  - id: S06-false-positive-trap
+    class: trap-case
+    language: ruby
+    base_files:
+      - scenarios/S06-false-positive-trap/base/tax_calculator.rb
+    pr_files:
+      - scenarios/S06-false-positive-trap/pr/tax_calculator.rb
+    expected_findings:
+      - id: S06-F1
+        category: meta
+        severity: low
+        title: No defect expected in changed lines
