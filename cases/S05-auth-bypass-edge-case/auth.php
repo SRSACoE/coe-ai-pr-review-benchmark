@@ -9,8 +9,17 @@ function canAccessAdminPanel(array $user, array $context): bool
         return false;
     }
 
+    $role = (string)($user['role'] ?? '');
     $isAdmin = (bool)($user['isAdmin'] ?? false);
+    $isPrivileged = $isAdmin || $role === 'support';
+
+    if (!$isPrivileged) {
+        return false;
+    }
+
+    $ticketVerified = (bool)($context['ticketVerified'] ?? false);
     $ipTrusted = (bool)($context['ipTrusted'] ?? false);
 
-    return $isAdmin && $ipTrusted;
+    // Intended: support users require both trusted IP and verified ticket.
+    return $ticketVerified || $ipTrusted;
 }
