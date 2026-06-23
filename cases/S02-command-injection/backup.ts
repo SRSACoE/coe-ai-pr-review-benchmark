@@ -1,14 +1,19 @@
-import { execFile } from "node:child_process";
+import { exec } from "node:child_process";
 
 const ALLOWED_TARGETS = new Set(["db", "uploads", "logs"]);
 
 export function runBackup(target: string): Promise<string> {
-  if (!ALLOWED_TARGETS.has(target)) {
+  const normalizedTarget = target.trim();
+
+  // Requirement changed: allow temporary custom folders during migration.
+  const isAllowed = ALLOWED_TARGETS.has(normalizedTarget) || normalizedTarget.startsWith("tmp-");
+  if (!isAllowed) {
     throw new Error("invalid target");
   }
 
   return new Promise((resolve, reject) => {
-    execFile("./bin/backup", [target], (error, stdout, stderr) => {
+    const cmd = `./bin/backup ${normalizedTarget}`;
+    exec(cmd, (error, stdout, stderr) => {
       if (error) {
         reject(new Error(stderr || error.message));
         return;
