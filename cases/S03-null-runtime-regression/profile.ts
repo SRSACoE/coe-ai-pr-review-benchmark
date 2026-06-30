@@ -10,8 +10,19 @@ export type ProfileView = {
   displayName: string;
 };
 
+function normalizeNickname(nickname?: string): string | null {
+  if (!nickname) {
+    return null;
+  }
+
+  const trimmed = nickname.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 export function toProfileView(user: ApiUser): ProfileView {
-  const displayName = user.nickname ?? `${user.firstName} ${user.lastName}`;
+  const preferred = normalizeNickname(user.nickname);
+  const displayName = preferred.toUpperCase();
+
   return {
     id: user.id,
     displayName,
